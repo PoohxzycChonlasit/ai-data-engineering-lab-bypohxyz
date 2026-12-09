@@ -1,32 +1,37 @@
-# L05 — ETL and idempotent batch
+# L05 — ETL/ELT, Data Contracts, Idempotency & Reconciliation Invariants
 
-## A · Understand
-ETL = Extract, Transform, Load. ELT ย้ายข้อมูลก่อนแปลง. งานนี้จำลอง batch ด้วยฟังก์ชัน pure; input เดิมให้ output เดิม ไม่ append ซ้ำ. ใน production ต้องจัดการ atomic publish และ transaction เพิ่ม.
+> **เป้าหมายบทเรียน (Learning Objective)**: ออกแบบ Batch ETL Pipeline ที่เป็น **Idempotent** (รันซ้ำกี่ครั้งก็ได้ผลเดิม ไม่บวกยอดซ้ำ) และตรวจสอบ **Data Contract / Reconciliation Invariant** (`sum(gold) == sum(silver)`)
 
-## B · Type Along
-เปิด `example.py` พิมพ์ตามในไฟล์ notes.py ในบทนี้ (อย่าแก้ example); พิมพ์ 3 บรรทัด import/path bootstrap จาก example.py ด้วยเมื่อมี import common. รันจาก root `py -3.12 -B levels/L05/notes.py` หรือทดลอง `example.py`.
+---
 
-```python
-records=[{'customer':'X','amount':9},{'customer':'X','amount':2}]
-def summarize(records):
-    out={}
-    for row in records:
-        out[row['customer']]=out.get(row['customer'],0)+row['amount']
-    return out
-print(summarize(records)==summarize(records))
+## 1. What, Why, When, How & Practical Use Cases
+- **What**:
+  - **ETL (Extract-Transform-Load)**: แปลงข้อมูลก่อนโหลดลงปลายทาง
+  - **ELT (Extract-Load-Transform)**: โหลดข้อมูลดิบลง Bronze ก่อนแล้วค่อยแปลงเป็น Silver/Gold (นิยมใน Lakehouse/Warehouse)
+  - **Idempotency**: การรัน pipeline ซ้ำบน input เดิมต้องได้ผลลัพธ์เท่าเดิมทุกประการ ($f(f(x)) = f(x)$ หรือ overwrite/merge ตาม key)
+- **Why**: ในระบบจริง job อาจล่มแล้วถูก retry อัตโนมัติ หาก pipeline เป็นแบบ append-only โดยไม่ deduplicate ยอดขายจะเบิ้ล 2 เท่าทันที
+- **Reconciliation Invariant**: ยอดเงินรวมในตาราง Gold (`sum(gold_totals)`) ต้องเท่ากับยอดเงินรวมในตาราง Silver (`sum(clean_rows)`) เสมอ — หากไม่เท่ากันแปลว่าเกิด **Join Fanout** หรือ **Silent Drop**
+
+---
+
+## 2. Worked Example & Type-Along
+เปิด `levels/L05/example.py` พิมพ์ตามใน `levels/L05/notes.py` แล้วรัน:
+```powershell
+py -3.12 -B levels/L05/example.py
 ```
 
-True แปลว่าฟังก์ชันนี้ให้ผลเหมือนเดิมเมื่อรับ input เดิม ไม่ได้พิสูจน์ว่า storage ภายนอก idempotent.
+---
 
-## C · Predict and modify
-จำลองกรณีรัน job สองครั้งแล้ว append ลง list; สังเกตยอดซ้ำและออกแบบ overwrite/merge policy บนกระดาษ.
+## 3. Guided + Independent TODO (`build_daily_summary`)
+เปิด `levels/L05/exercise.py`:
+- **`build_daily_summary(rows)`**:
+  - รับ `list[dict]` (อาจมี `line_id` ซ้ำจากการ retry)
+  - ทำ deduplication ด้วย `line_id` ก่อนคำนวณ (Idempotent!)
+  - คืน `list[tuple[str, int, int]]` ของ `(day, distinct_invoices, total_revenue)` เรียงตาม `day ASC`
+  - ตรวจสอบ invariant ภายในว่า `sum(total_revenue) == sum(unique_row_amounts)`
 
-## D · Guided practice / E · Independent
-batch(rows) รับ valid dict (quantity/price int, customer string); คืน dict {rows, total, by_customer}. ตรวจ sum ของกลุ่มเท่ากับ total; ห้าม global state และไม่แก้ input.
-เปิด `exercise.py` แก้ TODO เท่านั้น. ลองเองก่อนอ่าน hints.md.
+---
 
-## F · Debug and check
-`py -3.12 -B check.py L05`. หาก FAIL อ่านข้อผิดพลาด ตรวจชนิดข้อมูล, จำนวนแถว, key และ output contract. ห้ามแก้ test.py หรือ hardcode fixture. ไม่ต้องติดตั้ง package.
-
-## G · Mastery
-ผ่าน check แล้วเขียนอธิบาย input, processing, output, edge case หนึ่งกรณี และทำโจทย์ C โดยไม่ดูเฉลย. บันทึก progress.md. ทบทวนวันถัดไป.
+## 4. Check & Mastery
+- รันตรวจ: `py -3.12 -B check.py L05`
+- **Mastery**: อธิบายความต่างของ ETL vs ELT, Idempotency, และเหตุผลที่ต้องตรวจ Reconciliation Invariant ทุกครั้ง

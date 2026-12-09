@@ -1,8 +1,6 @@
-from pathlib import Path
-import sys
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+"""L10 Type-Along Example: Date difference and RFM grain check."""
 from datetime import date
-cutoff=date.fromisoformat('2026-12-06')
-last=date.fromisoformat('2026-12-04')
-print((cutoff-last).days)
-print(len({'I1','I1','I2'}))
+
+d1 = date.fromisoformat("2026-12-06")
+d2 = date.fromisoformat("2026-12-04")
+print((d1 - d2).days)

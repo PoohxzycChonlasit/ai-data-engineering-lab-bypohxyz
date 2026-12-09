@@ -1,10 +1,10 @@
-from pathlib import Path
-import sys
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-rows = [{'customer':'X','quantity':2,'price':10},{'customer':'X','quantity':1,'price':5}]
+"""L03 Type-Along Example: Aggregating list[dict] with Python dict."""
+rows = [
+    {"customer": "X", "quantity": "2", "price": "10"},
+    {"customer": "X", "quantity": "1", "price": "5"},
+]
 totals = {}
-for row in rows:
-    key = row['customer']
-    amount = row['quantity'] * row['price']
-    totals[key] = totals.get(key,0) + amount
+for r in rows:
+    c = r["customer"]
+    totals[c] = totals.get(c, 0) + int(r["quantity"]) * int(r["price"])
 print(totals)

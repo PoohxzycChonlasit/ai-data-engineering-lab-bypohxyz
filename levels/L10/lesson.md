@@ -1,30 +1,40 @@
-# L10 — Offline capstone: customer data mart
+# L10 — End-to-End Offline Data Mart, RFM, Standardization & Clustering Capstone
 
-## A · Understand
-โจทย์จริงต้องระบุ grain, cutoff และ invariants. เขียน Python reference ของ RFM ที่ใช้ตรวจเทียบ Spark. ใช้ datetime.date และ set สำหรับ invoice; input valid แล้ว, ไม่เปลี่ยน input, ตัดข้อมูลหลัง cutoff.
+> **เป้าหมายบทเรียน (Learning Objective)**: รวมทุกทักษะตั้งแต่ Data Cleaning → Full-History RFM Feature Engineering → Z-Score Standardization → K-Means Clustering และ Reconciliation Invariants ไว้ใน Pipeline เดียวแบบ Offline (ใช้ Python stdlib / math เพื่อพิสูจน์ความเข้าใจคณิตศาสตร์โดยไม่พึ่งพา PySpark runtime)
 
-## B · Type Along
-เปิด `example.py` พิมพ์ตามในไฟล์ notes.py ในบทนี้ (อย่าแก้ example); พิมพ์ 3 บรรทัด import/path bootstrap จาก example.py ด้วยเมื่อมี import common. รันจาก root `py -3.12 -B levels/L10/notes.py` หรือทดลอง `example.py`.
+---
 
-```python
-from datetime import date
-cutoff=date.fromisoformat('2026-12-06')
-last=date.fromisoformat('2026-12-04')
-print((cutoff-last).days)
-print(len({'I1','I1','I2'}))
+## 1. What, Why, When & Mathematical Reasoning
+- **RFM (Recency, Frequency, Monetary)** ต่อลูกค้า 1 ราย (`1 row per customer`):
+  - **Recency ($R$)**: จำนวนวันก่อนวันอ้างอิง (`as_of_date - max(day)`) — ค่าน้อย = เพิ่งซื้อล่าสุด
+  - **Frequency ($F$)**: จำนวนบิลที่ไม่ซ้ำ (`COUNT(DISTINCT invoice)`) — ห้ามนับจำนวนบรรทัดสินค้า!
+  - **Monetary ($M$)**: ยอดเงินรวมตลอดประวัติ (`SUM(quantity * price)`) — ห้ามกรองเอาเฉพาะแถวล่าสุดก่อนรวมยอด!
+- **ทำไมต้องทำ Standardization (Z-Score) ก่อน K-Means?**
+  - K-Means ใช้ **Euclidean Distance**: $d(x, c) = \sqrt{\sum_j (x_j - c_j)^2}$
+  - หาก Monetary อยู่ที่หลักร้อย-พัน แต่ Recency อยู่ที่หลักหน่วย คอลัมน์ Monetary จะกลบ Recency และ Frequency จนหมด
+  - สูตร Z-Score: $z = \frac{x - \mu}{\sigma}$ (หาก $\sigma = 0$ ให้คืน `0.0` เพื่อป้องกัน `ZeroDivisionError`)
+
+---
+
+## 2. Worked Example & Type-Along
+เปิด `levels/L10/example.py` พิมพ์ตามใน `levels/L10/notes.py` แล้วรัน:
+```powershell
+py -3.12 -B levels/L10/example.py
 ```
 
-ผล 2 และ 2. set เก็บ invoice ไม่ซ้ำ; timedelta.days ให้จำนวนวัน. คำนวณ monetary จากทุก line ไม่ใช่เฉพาะล่าสุด.
+---
 
-## C · Predict and modify
-สร้างข้อมูลใหม่ที่มีหลาย line ในใบเสร็จเดียวกัน, future date, และลูกค้าใหม่; ตรวจผลด้วยมือและเทียบ SQL/PySpark. เขียน README อธิบาย invariants และข้อจำกัด.
+## 3. Guided + Independent Capstone (`build_rfm_mart`, `standardize_matrix`)
+เปิด `levels/L10/exercise.py`:
+1. **`build_rfm_mart(rows, as_of_day)`**:
+   - รับ `list[dict]` และ `as_of_day` (`"YYYY-MM-DD"`)
+   - คืน `list[dict]` เรียงตาม `customer ASC` โดยแต่ละ dict มีคีย์ `customer`, `recency` (`int` วัน), `frequency` (`int` distinct invoices), `monetary` (`int` ยอดรวม)
+2. **`standardize_matrix(matrix)`**:
+   - รับ `list[list[float]]` ขนาด $N \times D$
+   - ทำ Z-score standardization รายคอลัมน์ด้วย population standard deviation ($\sigma = \sqrt{\frac{1}{N}\sum (x_i - \mu)^2}$) หาก $\sigma == 0$ คืน `0.0`
 
-## D · Guided practice / E · Independent
-mart(rows,as_of) คืน list ของ tuple (customer,recency_days,frequency,monetary) เรียง customer. rows ใช้ key customer,day,invoice,quantity,price; day ISO, quantity/price int; ตัด future. นำไปเทียบ L08.
-เปิด `exercise.py` แก้ TODO เท่านั้น. ลองเองก่อนอ่าน hints.md.
+---
 
-## F · Debug and check
-`py -3.12 -B check.py L10`. หาก FAIL อ่านข้อผิดพลาด ตรวจชนิดข้อมูล, จำนวนแถว, key และ output contract. ห้ามแก้ test.py หรือ hardcode fixture. ไม่ต้องติดตั้ง package.
-
-## G · Mastery
-ผ่าน check แล้วเขียนอธิบาย input, processing, output, edge case หนึ่งกรณี และทำโจทย์ C โดยไม่ดูเฉลย. บันทึก progress.md. ทบทวนวันถัดไป.
+## 4. Check & Mastery
+- รันตรวจ: `py -3.12 -B check.py L10`
+- **หมายเหตุ**: การผ่าน L10 ยืนยันความเข้าใจ **คณิตศาสตร์และตรรกะของ RFM + Standardization** เท่านั้น ไม่แทนที่การรัน PySpark จริงใน L06–L09

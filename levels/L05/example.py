@@ -1,10 +1,9 @@
-from pathlib import Path
-import sys
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-records=[{'customer':'X','amount':9},{'customer':'X','amount':2}]
-def summarize(records):
-    out={}
-    for row in records:
-        out[row['customer']]=out.get(row['customer'],0)+row['amount']
-    return out
-print(summarize(records)==summarize(records))
+"""L05 Type-Along Example: Demonstrating Idempotency."""
+def transform(rows):
+    seen = {}
+    for r in rows:
+        seen[r["line_id"]] = r
+    return sum(int(r["quantity"]) * int(r["price"]) for r in seen.values())
+
+data = [{"line_id": 1, "quantity": 2, "price": 50}]
+print(transform(data) == transform(data + data))

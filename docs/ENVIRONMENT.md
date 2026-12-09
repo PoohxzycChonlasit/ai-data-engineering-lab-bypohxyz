@@ -1,32 +1,61 @@
-# สภาพแวดล้อมและความเข้ากันได้ (Environment Readiness Report)
+# สภาพแวดล้อมและการเปิด-ปิด Runtime (Environment & Runtime Handover Guide)
 
-อัปเดตล่าสุด: `2026-12-09` (ตรวจจริงบนเครื่องเป้าหมาย ไม่มีการติดตั้งหรือแก้ค่า global)
+อัปเดตล่าสุด: `2026-12-09` (ติดตั้งและทดสอบจริงแบบ isolated บน Drive `F:` ไม่แก้ global PATH และไม่ลงทะเบียน Windows Service ถาวร)
 
-## 1. สรุปสถานะเครื่องปัจจุบัน (VERIFIED)
+## 1. รายการ Runtime ที่ติดตั้งและยืนยันแล้ว (VERIFIED)
 
-| รายการ | สถานะ | รายละเอียดที่ตรวจพบ | หมายเหตุการใช้งาน |
+| Runtime | เวอร์ชันที่ตรวจพบ | ตำแหน่งติดตั้ง (Isolated บน Drive F:) | สิทธิ์ / แหล่งที่มา |
 |---|---|---|---|
-| **Python** | VERIFIED (พร้อมใช้) | `Python 3.12.10` (`py -3.12` และ `python`) | ใช้รัน L01–L05 และ L10 ได้ทันที |
-| **Python Packages** | VERIFIED (พร้อมใช้) | `sqlite3` (builtin), `numpy 2.5.1`, `pandas 3.0.6`, `scikit-learn 1.9.0`, `pytest 9.1.1` | เพียงพอสำหรับ SQLite bridge, Python, Data Quality และ Offline ML |
-| **VS Code** | VERIFIED (พร้อมใช้) | `1.149.0` (x64) | พร้อมใช้เปิดโฟลเดอร์และรัน Terminal |
-| **Git** | VERIFIED (พร้อมใช้) | `git version 2.55.0.windows.2` | โฟลเดอร์นี้ยังไม่ได้ init git repo (ไม่มี `.git`) |
-| **Disk Space** | VERIFIED (เพียงพอ) | Drive `F:` ว่าง `128.49 GB` / Drive `C:` ว่าง `80.60 GB` | เพียงพอสำหรับชุดฝึกและข้อมูลสังเคราะห์ |
-| **MySQL CLI / Server** | BLOCKED (ไม่พบใน PATH) | `mysql` command not found | ใช้ SQLite ในหน่วยความจำสำหรับ L01–L02 ไปก่อน (ไม่ใช่ MySQL จริง) |
-| **Java (JDK)** | BLOCKED (ไม่พบใน PATH) | `java` command not found | จำเป็นก่อนรัน PySpark (L06–L09) |
-| **PySpark** | BLOCKED (ยังไม่ได้ติดตั้ง) | `ModuleNotFoundError: No module named 'pyspark'` | พักการรัน L06–L09 ไว้จนกว่าจะได้รับอนุมัติให้ติดตั้ง JDK + PySpark |
+| **Python** | `3.12.10` | `py -3.12` + `.venv\Scripts\python.exe` | PSF License (Official) |
+| **PySpark** | `3.5.5` (`py4j 0.10.9.7`, `numpy 2.5.5`, `setuptools 84.2.1`) | `F:\Projects\ai-data-engineering-lab\.venv` | Apache-2.0 (PyPI Official) |
+| **Java JDK (Portable)** | `OpenJDK 17.0.21.1+2` (Eclipse Temurin LTS) | `F:\Projects\ai-data-engineering-lab\.runtimes\jdk17\jdk-17.0.21.1+2` | GPLv2+CE (Adoptium Official) |
+| **MySQL Community Server (Portable)** | `8.4.11` LTS (`Win64 x86_64`) | `F:\Projects\ai-data-engineering-lab\.runtimes\mysql84\mysql-8.4.11-winx64` | GPL (MySQL Official CDN) |
+| **MySQL Training Data** | `lab_training` (`127.0.0.1:3306`) | `F:\Projects\ai-data-engineering-lab\.runtimes\mysql84_data` | เฉพาะเครื่องนี้ (Excluded จาก Git) |
+| **VS Code / Git** | VS Code `1.149.0`, Git `2.55.0` | System | พร้อมใช้งาน |
 
-## 2. ข้อแตกต่างสำคัญ: SQLite Bridge vs MySQL จริง
-- **L01–L02** ใช้ `sqlite3` ในหน่วยความจำ (`:memory:`) เพื่อฝึก **Standard SQL logic** (`SELECT`, `WHERE`, `ORDER BY`, `JOIN`, `GROUP BY`, `HAVING`, `CTE`, `WINDOW`) ให้รันตรวจอัตโนมัติได้ทันทีโดยไม่ต้องเปิดฐานข้อมูล
-- **SQLite ไม่ใช่ MySQL**: ห้ามถือว่าการผ่าน SQLite เป็นการยืนยันความเข้ากันได้กับ MySQL 100% เพราะต่างกันในเรื่อง:
-  - Data types & strictness (`SQLite` dynamic typing vs `MySQL` strict SQL mode)
-  - Date/Time functions (`DATEDIFF()` ใน MySQL vs `julianday()` ใน SQLite)
-  - `NULL` ordering, `GROUP BY` (`ONLY_FULL_GROUP_BY`), และ transaction semantics
-- สคริปต์สำหรับ MySQL 8.x แยกไว้ที่ `mysql/setup.sql` และ `mysql/practice.sql` ให้รันเฉพาะบน training schema ที่เจ้าของอนุญาตเท่านั้น (ตรวจ `SELECT VERSION();` ก่อนเสมอ ห้ามรันกับ production)
+> **ความปลอดภัย & Git Isolation**: โฟลเดอร์ `.venv/` และ `.runtimes/` ถูกระบุใน `.gitignore` แล้ว ไม่มีไฟล์ binary, data directory หรือรหัสผ่านหลุดเข้า Git
 
-## 3. แนวทางก่อนเข้าสู่ PySpark (L06–L09)
-- ก่อนรัน L06–L09 ต้องตรวจสอบ `py -3.12 --version`, `java -version`, และ `py -3.12 -c "import pyspark; print(pyspark.__version__)"`
-- **ห้ามติดตั้งเองโดยไม่ได้รับอนุญาต** และห้ามแก้ `JAVA_HOME` หรือ global environment โดยไม่ตรวจ compatibility matrix ของ Spark release ที่เลือก
-- เมื่อพร้อมใช้งาน ให้รันเฉพาะ `local[2]`, `spark.sql.shuffle.partitions=2`, และ dataset ขนาดเล็ก (ไม่เปิด cloud cluster)
-- เอกสารอ้างอิงอย่างเป็นทางการ:
-  - [PySpark Installation](https://spark.apache.org/docs/latest/api/python/getting_started/install.html)
-  - [PySpark Quickstart DataFrame](https://spark.apache.org/docs/latest/api/python/getting_started/quickstart_df.html)
+---
+
+## 2. วิธีเปิดใช้งาน PySpark ใน VS Code Terminal (Session-Local)
+
+ทุกครั้งที่เปิด Terminal ใหม่สำหรับเรียน **L06–L09** ให้รันคำสั่ง 4 บรรทัดนี้ (มีผลเฉพาะหน้าต่าง Terminal นั้น ไม่แก้ global environment):
+
+```powershell
+$env:JAVA_HOME = "F:\Projects\ai-data-engineering-lab\.runtimes\jdk17\jdk-17.0.21.1+2"
+$env:PATH = "$env:JAVA_HOME\bin;$env:PATH"
+$env:PYSPARK_PYTHON = "F:\Projects\ai-data-engineering-lab\.venv\Scripts\python.exe"
+$env:PYSPARK_DRIVER_PYTHON = "F:\Projects\ai-data-engineering-lab\.venv\Scripts\python.exe"
+```
+
+จากนั้นรันตัวอย่างและตรวจคำตอบด้วย Python ใน `.venv`:
+```powershell
+.\.venv\Scripts\python.exe -B levels/L06/example.py
+.\.venv\Scripts\python.exe -B check.py L06
+```
+
+---
+
+## 3. วิธีเปิด-ปิด MySQL 8.4.11 LTS (Local Training Only — `127.0.0.1:3306`)
+
+### เปิด MySQL Server ชั่วคราว (ผูกเฉพาะ `127.0.0.1`)
+```powershell
+$mysqlBin = "F:\Projects\ai-data-engineering-lab\.runtimes\mysql84\mysql-8.4.11-winx64\bin"
+Start-Process -FilePath "$mysqlBin\mysqld.exe" -ArgumentList "--datadir=`"F:\Projects\ai-data-engineering-lab\.runtimes\mysql84_data`"","--bind-address=127.0.0.1","--port=3306","--mysqlx=0" -WindowStyle Hidden
+```
+
+### เชื่อมต่อด้วยบัญชีฝึกอบรมที่จำกัดสิทธิ์ (`lab_user` บน `lab_training` เท่านั้น)
+```powershell
+& "$mysqlBin\mysql.exe" -h 127.0.0.1 -P 3306 -u lab_user -p lab_training
+# กรอกรหัสผ่านฝึกอบรมในเครื่องที่คุณตั้งไว้สำหรับบัญชี lab_user (ห้ามใช้กับ production และไม่เก็บรหัสผ่านใน Git)
+```
+
+### ปิด MySQL Server เมื่อเลิกเรียน (Shutdown)
+```powershell
+& "$mysqlBin\mysqladmin.exe" -h 127.0.0.1 -P 3306 -u root shutdown
+```
+
+---
+
+## 4. วิธีลบออกทั้งหมด (Rollback)
+เนื่องจากเป็นการติดตั้งแบบ portable 100% หากต้องการถอนการติดตั้งเพียงปิด MySQL แล้วลบโฟลเดอร์ `.venv` และ `.runtimes` ออกเท่านั้น ระบบ Windows และโปรเจกต์อื่นจะไม่ได้รับผลกระทบใด ๆ

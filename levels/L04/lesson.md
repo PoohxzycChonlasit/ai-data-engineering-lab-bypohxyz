@@ -1,32 +1,36 @@
-# L04 — Data cleaning & error handling
+# L04 — Data Cleaning, Type Validation, Exceptions & Quarantine (Rejects)
 
-## A · Understand
-CSV เป็นข้อความ; แปลงเป็น int ด้วย try/except. กำหนด contract ก่อนตัดสินแถวเสีย. ในบทนี้ quantity > 0 และ price >= 0, ID ต้องไม่ว่าง, ID ซ้ำเก็บ valid แรก. นโยบายนี้เป็นตัวอย่าง ไม่ใช่ข้อกำหนดทุกธุรกิจ.
+> **เป้าหมายบทเรียน (Learning Objective)**: แยกข้อมูลดี (`clean`) ออกจากข้อมูลเสีย (`rejects`) อย่างเป็นระบบด้วย Data Quality Rules (missing values, type parsing, range checks, deduplication) โดยไม่ทิ้งข้อมูลเสียแบบเงียบ ๆ (No Silent Drop)
 
-## B · Type Along
-เปิด `example.py` พิมพ์ตามในไฟล์ notes.py ในบทนี้ (อย่าแก้ example); พิมพ์ 3 บรรทัด import/path bootstrap จาก example.py ด้วยเมื่อมี import common. รันจาก root `py -3.12 -B levels/L04/notes.py` หรือทดลอง `example.py`.
+---
 
-```python
-raw = ['3','oops','0']
-for value in raw:
-    try:
-        number=int(value)
-        print(number if number>0 else 'invalid')
-    except ValueError:
-        print('invalid')
+## 1. What, Why, When, How & Practical Use Cases
+- **What**: การตรวจสอบและทำความสะอาดข้อมูลดิบ (Bronze → Silver) โดยแยกแถวที่ผ่านเกณฑ์ออกเป็น `clean` และเก็บแถวที่ไม่ผ่านพร้อมเหตุผล (`reason`) ไว้ใน `rejects` (Quarantine / Dead-Letter Pattern)
+- **Why**: ข้อมูลจริงในองค์กรมีค่าว่าง ตัวเลขติดลบ ตัวอักษรปนในคอลัมน์ตัวเลข และแถวซ้ำซ้อน หาก pipeline พังกลางทางหรือทิ้งข้อมูลเงียบ ๆ จะทำให้ยอดเงินหายและตรวจสอบย้อนหลังไม่ได้
+- **When**: ใช้ที่ด่านหน้าของทุก ETL/ELT pipeline ก่อนการ aggregate หรือส่งเข้าโมเดล ML
+
+---
+
+## 2. Worked Example & Type-Along
+เปิด `levels/L04/example.py` พิมพ์ตามใน `levels/L04/notes.py` แล้วรัน:
+```powershell
+py -3.12 -B levels/L04/example.py
 ```
 
-ผล 3, invalid, invalid. Error ไม่ควรทำให้ทั้ง batch หยุดหาก policy อนุญาตให้ quarantine.
+---
 
-## C · Predict and modify
-ทดลอง invalid มาก่อน valid ที่ ID เดียวกัน; อธิบายเหตุใดจึงต้องเก็บ valid แรก ไม่ใช่แถวแรกเสมอ.
+## 3. Guided TODO (`clean_sales`) & Independent (`dedup_and_clean`)
+เปิด `levels/L04/exercise.py`:
+- **`clean_sales(rows)`**: รับ `list[dict]` ตรวจสอบ:
+  1. `line_id`, `quantity`, `price` ต้องแปลงเป็น `int` ได้ (`try/except (ValueError, TypeError, KeyError)`)
+  2. `customer` และ `invoice` ต้องไม่ว่างหลัง `.strip()`
+  3. `quantity > 0` และ `price >= 0`
+  4. `line_id` ต้องไม่ซ้ำ (เก็บแถวแรกที่ถูกต้อง แถวซ้ำถัดไปส่งเข้า `rejects` ด้วยเหตุผล `"duplicate_line_id"`)
+  - คืน `(clean, rejects)` โดย `clean` มี `line_id`, `quantity`, `price` เป็น `int` และ `rejects` เป็น list ของ `(row, reason)`
 
-## D · Guided practice / E · Independent
-clean(rows) คืน (valid,rejected) เป็น list ของ dict (valid เป็น dict ใหม่, quantity/price int; rejected เป็น raw row เดิมหรือสำเนาเท่ากัน). ID และ customer ต้องเป็น string ไม่ว่าง; invoice/day คงไว้ถ้ามี. ไม่เปลี่ยน input. invalid type/missing key/duplicate ให้ reject.
-เปิด `exercise.py` แก้ TODO เท่านั้น. ลองเองก่อนอ่าน hints.md.
+---
 
-## F · Debug and check
-`py -3.12 -B check.py L04`. หาก FAIL อ่านข้อผิดพลาด ตรวจชนิดข้อมูล, จำนวนแถว, key และ output contract. ห้ามแก้ test.py หรือ hardcode fixture. ไม่ต้องติดตั้ง package.
-
-## G · Mastery
-ผ่าน check แล้วเขียนอธิบาย input, processing, output, edge case หนึ่งกรณี และทำโจทย์ C โดยไม่ดูเฉลย. บันทึก progress.md. ทบทวนวันถัดไป.
+## 4. Debugging, Check & Mastery
+- **Common Mistake**: ใช้ `except Exception:` กว้างเกินไปจนกลืน bug ของโค้ดตัวเอง — ควรจับเฉพาะ `(ValueError, TypeError, KeyError)`
+- รันตรวจ: `py -3.12 -B check.py L04`
+- **Mastery**: ผ่าน check, อธิบาย Quarantine Pattern และเหตุผลที่ไม่ควร drop ข้อมูลเสียเงียบ ๆ
