@@ -1,0 +1,12 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+.env.*
+*.pdf
+levels/*/notes.py
+spark-warehouse/
+metastore_db/
+outputs/
