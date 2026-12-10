@@ -1,6 +1,6 @@
 # A01 — SQL Optimization, Indexing, EXPLAIN & Join Fanout Prevention
 
-> **ขอบเขต**: Supplementary / Advanced (เรียนหลังสอบ Gosoft หรือเมื่อพื้นฐาน L01–L02 แม่นแล้ว)
+> **ขอบเขต**: Supplementary / Advanced (เรียนเมื่อพื้นฐาน L01–L02 แม่นแล้ว)
 
 ## 1. What, Why, When & Internal Mechanics
 - **B-Tree Index**: โครงสร้างต้นไม้สมดุลที่ลดการค้นหาจาก Full Table Scan $O(N)$ เหลือ $O(\log N)$

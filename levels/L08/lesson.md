@@ -19,7 +19,7 @@ finally:s.stop()
 A มี frequency=2 ไม่ใช่ 3 เพราะ I1 มีสอง line; monetary=180. B=2/135, C=1/200. ไม่ใช้ latest dataframe เป็น input ของยอดรวม.
 
 ## C · Predict and modify
-เปลี่ยน cutoff เป็น 2026-12-03; คำนวณมือก่อนรัน. อธิบายความแตกต่างกับ recency แบบเวลาจาก earliest ในเอกสาร Gosoft.
+เลือก cutoff ก่อนรายการล่าสุดใน fixture แล้วคำนวณมือก่อนรัน. อธิบายความแตกต่างระหว่าง recency จากรายการล่าสุดและจากรายการแรก.
 
 ## D · Guided practice / E · Independent
 rfm(df,as_of) คืน customer,recency_days,frequency,monetary เรียง customer; day <= as_of, valid input schema จาก fixture. ไม่รวมลูกค้าไม่มีรายการ.
@@ -29,4 +29,4 @@ rfm(df,as_of) คืน customer,recency_days,frequency,monetary เรียง
 `py -3.12 -B check.py L08`. หาก FAIL อ่านข้อผิดพลาด ตรวจชนิดข้อมูล, จำนวนแถว, key และ output contract. ห้ามแก้ test.py หรือ hardcode fixture. ต้องตรวจ PySpark/Java ก่อนตาม docs/ENVIRONMENT.md.
 
 ## G · Mastery
-ผ่าน check แล้วเขียนอธิบาย input, processing, output, edge case หนึ่งกรณี และทำโจทย์ C โดยไม่ดูเฉลย. บันทึก progress.md. ทบทวนวันถัดไป.
+ผ่าน check แล้วเขียนอธิบาย input, processing, output และ edge case หนึ่งกรณี จากนั้นลองโจทย์ C อีกครั้งโดยไม่ดูเฉลย.

@@ -1,8 +1,10 @@
-# AI Data Engineering Lab — Personal Learning Edition
-หลักสูตรภาษาไทยสำหรับฝึกด้วย VS Code โดยมีเส้นทางสอบ Gosoft และเส้นทางวิศวกรรมระยะยาวแยกกัน
+# AI Data Engineering Lab
+หลักสูตรฝึกภาษาไทยด้วย VS Code ครอบคลุมพื้นฐาน Python, SQL และเส้นทาง Data Engineering ระยะยาว
+
+> สำหรับรูปแบบและแผนฝึกแบบจับเวลา ดู [EXAM-START-HERE.md](EXAM-START-HERE.md). เนื้อหาหลักสูตรเดิมยังใช้เรียนหัวข้อทั่วไปได้
 
 ## เริ่มตรงนี้
-1. แตก ZIP ไปยังไดรฟ์ที่มีพื้นที่ เช่น F: (เลือกตำแหน่งเอง ห้ามทับโครงการเดิม)
+1. แตก ZIP ไปยังโฟลเดอร์ที่มีพื้นที่เพียงพอ และเลือกตำแหน่งที่ไม่ทับโครงการเดิม
 2. VS Code → File → Open Folder → ai-data-engineering-lab
 3. เปิด Terminal → PowerShell ตรวจ `py -3.12 --version` ถ้าไม่มีให้ตรวจ `python --version` และเลือก interpreter ที่มีอยู่ก่อน ไม่ต้องติดตั้งซ้ำ
 4. อ่าน `docs/START-HERE.md` และ `docs/CURRICULUM.md` แล้วเริ่ม `levels/L01/lesson.md`
@@ -12,9 +14,9 @@
 L01–L05 ใช้ Python standard library (SQL lab ใช้ SQLite ในหน่วยความจำเพื่อฝึก SQL ร่วมกัน ไม่ใช่ MySQL); มีสคริปต์ MySQL แยกใน mysql/ ให้ฝึกกับ server ที่อนุญาตเอง. L06–L09 ต้องใช้ PySpark ที่เข้ากันได้กับ Python/Java; ดู docs/ENVIRONMENT.md. L10 เป็น capstone offline. ไม่ต้องใช้ API/Cloud/ข้อมูลจริง.
 
 ## การตรวจ
-`py -3.12 -B check.py L01` ตรวจคำตอบของคุณ; `py -3.12 -B check.py L01 --reference` ตรวจ solution ไม่ใช่คะแนนของคุณ. ข้อที่ยังไม่ทำควร FAIL. เมื่อผ่าน ให้เปลี่ยน input และอธิบายวิธีคิดด้วยตนเอง. L06–L09 ยังไม่ได้รันในสภาพแวดล้อมสร้างชุดนี้ เพราะไม่มี PySpark; ไม่ถือว่า verified จนกว่าจะรันบนเครื่องจริง.
+`py -3.12 -B check.py L01` ตรวจคำตอบของคุณ; `py -3.12 -B check.py L01 --reference` ตรวจ solution ไม่ใช่คะแนนของคุณ. ข้อที่ยังไม่ทำควร FAIL. เมื่อผ่าน ให้เปลี่ยน input และอธิบายวิธีคิดด้วยตนเอง. L06–L09 ต้องใช้ PySpark และ Java ที่เข้ากันได้; ตรวจสภาพแวดล้อมก่อนฝึก และอย่านับว่าผ่านจนกว่าจะรัน checker ในสภาพแวดล้อมที่รองรับ.
 
-สถานะ: starter learning kit 10 บท + แบบออกแบบขั้นสูง ไม่ใช่ข้อสอบจริงหรือหลักสูตรที่รับประกันการคัดเลือก. ไม่มีการแก้ GitHub หรือติดตั้งบนเครื่องคุณ.
+ชุดนี้เป็นสื่อฝึก 10 บทและ Advanced Path ไม่ใช่ข้อสอบจริงหรือหลักสูตรที่รับประกันผลคัดเลือก
 
 ## บทความ
 - [จากข้อมูลดิบสู่ AI](docs/ARTICLE-01.md)

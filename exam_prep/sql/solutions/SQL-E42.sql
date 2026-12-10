@@ -1,0 +1,1 @@
+WITH r AS (SELECT store_id,order_id,DENSE_RANK() OVER(PARTITION BY store_id ORDER BY amount DESC) n FROM orders) SELECT store_id,order_id FROM r WHERE n<=2 ORDER BY 1,2

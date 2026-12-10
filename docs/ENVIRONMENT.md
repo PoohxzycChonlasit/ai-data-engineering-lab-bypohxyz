@@ -1,61 +1,25 @@
-# สภาพแวดล้อมและการเปิด-ปิด Runtime (Environment & Runtime Handover Guide)
+# Runtime and environment guidance
 
-อัปเดตล่าสุด: `2026-12-09` (ติดตั้งและทดสอบจริงแบบ isolated บน Drive `F:` ไม่แก้ global PATH และไม่ลงทะเบียน Windows Service ถาวร)
+Use only runtimes that are already available and permitted for your practice. The practice materials do not include credentials or a project-specific installation path.
 
-## 1. รายการ Runtime ที่ติดตั้งและยืนยันแล้ว (VERIFIED)
-
-| Runtime | เวอร์ชันที่ตรวจพบ | ตำแหน่งติดตั้ง (Isolated บน Drive F:) | สิทธิ์ / แหล่งที่มา |
-|---|---|---|---|
-| **Python** | `3.12.10` | `py -3.12` + `.venv\Scripts\python.exe` | PSF License (Official) |
-| **PySpark** | `3.5.5` (`py4j 0.10.9.7`, `numpy 2.5.5`, `setuptools 84.2.1`) | `F:\Projects\ai-data-engineering-lab\.venv` | Apache-2.0 (PyPI Official) |
-| **Java JDK (Portable)** | `OpenJDK 17.0.21.1+2` (Eclipse Temurin LTS) | `F:\Projects\ai-data-engineering-lab\.runtimes\jdk17\jdk-17.0.21.1+2` | GPLv2+CE (Adoptium Official) |
-| **MySQL Community Server (Portable)** | `8.4.11` LTS (`Win64 x86_64`) | `F:\Projects\ai-data-engineering-lab\.runtimes\mysql84\mysql-8.4.11-winx64` | GPL (MySQL Official CDN) |
-| **MySQL Training Data** | `lab_training` (`127.0.0.1:3306`) | `F:\Projects\ai-data-engineering-lab\.runtimes\mysql84_data` | เฉพาะเครื่องนี้ (Excluded จาก Git) |
-| **VS Code / Git** | VS Code `1.149.0`, Git `2.55.0` | System | พร้อมใช้งาน |
-
-> **ความปลอดภัย & Git Isolation**: โฟลเดอร์ `.venv/` และ `.runtimes/` ถูกระบุใน `.gitignore` แล้ว ไม่มีไฟล์ binary, data directory หรือรหัสผ่านหลุดเข้า Git
-
----
-
-## 2. วิธีเปิดใช้งาน PySpark ใน VS Code Terminal (Session-Local)
-
-ทุกครั้งที่เปิด Terminal ใหม่สำหรับเรียน **L06–L09** ให้รันคำสั่ง 4 บรรทัดนี้ (มีผลเฉพาะหน้าต่าง Terminal นั้น ไม่แก้ global environment):
+## Check available tools
 
 ```powershell
-$env:JAVA_HOME = "F:\Projects\ai-data-engineering-lab\.runtimes\jdk17\jdk-17.0.21.1+2"
-$env:PATH = "$env:JAVA_HOME\bin;$env:PATH"
-$env:PYSPARK_PYTHON = "F:\Projects\ai-data-engineering-lab\.venv\Scripts\python.exe"
-$env:PYSPARK_DRIVER_PYTHON = "F:\Projects\ai-data-engineering-lab\.venv\Scripts\python.exe"
+py -3.12 --version
+node --version
+java -version
 ```
 
-จากนั้นรันตัวอย่างและตรวจคำตอบด้วย Python ใน `.venv`:
-```powershell
-.\.venv\Scripts\python.exe -B levels/L06/example.py
-.\.venv\Scripts\python.exe -B check.py L06
-```
+Python and Node examples use local runtimes. The optional Spark lessons require compatible Python, PySpark, and Java versions; check the official documentation for the versions available on your machine. Do not install packages solely to follow this guide.
 
----
+## Optional PySpark setup
 
-## 3. วิธีเปิด-ปิด MySQL 8.4.11 LTS (Local Training Only — `127.0.0.1:3306`)
+If a compatible JDK and Python interpreter are already installed, set `JAVA_HOME` and `PYSPARK_PYTHON` for the current terminal session using your local installation paths. Do not add local paths or runtime output to shared examples. The L06–L09 practice files can be run with the interpreter configured for that session.
 
-### เปิด MySQL Server ชั่วคราว (ผูกเฉพาะ `127.0.0.1`)
-```powershell
-$mysqlBin = "F:\Projects\ai-data-engineering-lab\.runtimes\mysql84\mysql-8.4.11-winx64\bin"
-Start-Process -FilePath "$mysqlBin\mysqld.exe" -ArgumentList "--datadir=`"F:\Projects\ai-data-engineering-lab\.runtimes\mysql84_data`"","--bind-address=127.0.0.1","--port=3306","--mysqlx=0" -WindowStyle Hidden
-```
+## Optional SQL runtimes
 
-### เชื่อมต่อด้วยบัญชีฝึกอบรมที่จำกัดสิทธิ์ (`lab_user` บน `lab_training` เท่านั้น)
-```powershell
-& "$mysqlBin\mysql.exe" -h 127.0.0.1 -P 3306 -u lab_user -p lab_training
-# กรอกรหัสผ่านฝึกอบรมในเครื่องที่คุณตั้งไว้สำหรับบัญชี lab_user (ห้ามใช้กับ production และไม่เก็บรหัสผ่านใน Git)
-```
+The introductory SQL checker uses SQLite as a local bridge. MySQL examples are optional and should only be run against a database you are authorized to use. Use your own local connection settings; do not place passwords or private datasets in the repository.
 
-### ปิด MySQL Server เมื่อเลิกเรียน (Shutdown)
-```powershell
-& "$mysqlBin\mysqladmin.exe" -h 127.0.0.1 -P 3306 -u root shutdown
-```
+## Repository exclusions
 
----
-
-## 4. วิธีลบออกทั้งหมด (Rollback)
-เนื่องจากเป็นการติดตั้งแบบ portable 100% หากต้องการถอนการติดตั้งเพียงปิด MySQL แล้วลบโฟลเดอร์ `.venv` และ `.runtimes` ออกเท่านั้น ระบบ Windows และโปรเจกต์อื่นจะไม่ได้รับผลกระทบใด ๆ
+The root `.gitignore` excludes virtual environments, `.runtimes`, `.env` files, bytecode, test caches, and local output folders. Check an individual path with `git check-ignore -v <path>` before sharing a workspace snapshot.

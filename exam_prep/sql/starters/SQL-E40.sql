@@ -1,0 +1,2 @@
+-- เติมช่อง ____ แล้วบันทึกไฟล์นี้
+SELECT customer_id,SUM(____) paid,SUM(CASE WHEN status='refunded' THEN 1 ELSE 0 END) refunded FROM orders GROUP BY customer_id ORDER BY 1

@@ -1,0 +1,1 @@
+WITH ranked AS (SELECT visitor_id,visit_id,ROW_NUMBER() OVER(PARTITION BY visitor_id ORDER BY visit_day DESC,visit_id DESC) rn FROM visits) SELECT visitor_id,visit_id FROM ranked WHERE rn=____ ORDER BY visitor_id;

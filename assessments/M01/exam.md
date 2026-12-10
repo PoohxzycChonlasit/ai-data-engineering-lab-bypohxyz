@@ -1,6 +1,8 @@
+> **Status:** Supplementary synthetic practice. See `EXAM-START-HERE.md` for the current relative five-day route and 125-minute practice format.
+
 # M01 — Mock Exam Variant A (210 นาที — Retail E-Commerce)
 
-> **ข้อจำกัดความรับผิดชอบ**: แบบทดสอบจำลองนี้ไม่ใช่ข้อสอบจริงของ Gosoft/DevSkiller ใช้ฝึกจับเวลา 210 นาทีโดยไม่เปิดเฉลยและไม่ใช้ AI (เป้าหมายภายใน: ≥ 90% รวม / ≥ 85% รายส่วน)
+> **ข้อจำกัดความรับผิดชอบ**: แบบฝึกนี้ใช้โจทย์และข้อมูลสังเคราะห์ ไม่ใช่ข้อสอบจริงหรือเกณฑ์คะแนนขององค์กร ใช้จับเวลาเพื่อฝึกเท่านั้น.
 
 ## โครงสร้างข้อสอบและเกณฑ์คะแนน (100 คะแนน)
 1. **Section 1 — SQL & Window (65 นาที, 30 คะแนน)**: `sec1_region_revenue(db)` — รวมยอดขายตาม `region` (รวม region ที่ไม่มีลูกค้าซื้อ = 0) ด้วย `LEFT JOIN` + `COALESCE` เรียงตาม `region ASC`

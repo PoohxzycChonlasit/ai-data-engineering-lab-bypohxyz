@@ -7,7 +7,7 @@
 ## 1. What, Why, When, How & Practical Use Cases
 
 - **What (คืออะไร)**: การดึงข้อมูลจากตาราง (`SELECT`), กรองแถวตามเงื่อนไข (`WHERE`), คำนวณค่าใหม่ต่อแถว (`quantity * price AS amount`), และจัดเรียงผลลัพธ์ให้คงที่ (`ORDER BY`)
-- **Why (ทำไมต้องเรียนเป็นบทแรก)**: ในงาน AI Data Engineering และข้อสอบ Gosoft แทบทุก pipeline เริ่มจากการดึงและคัดกรองข้อมูลดิบ (Bronze → Silver) หากเข้าใจ **Row Grain** (1 แถวแทนอะไร) และ **Logical Execution Order** ผิด ผลรวมในขั้น `GROUP BY`, `JOIN`, และ `RFM` จะผิดทั้งหมด
+- **Why (ทำไมต้องเรียนเป็นบทแรก)**: ในงาน AI Data Engineering และการฝึกแบบจับเวลา แทบทุก pipeline เริ่มจากการดึงและคัดกรองข้อมูลดิบ (Bronze → Silver) หากเข้าใจ **Row Grain** (1 แถวแทนอะไร) และ **Logical Execution Order** ผิด ผลรวมในขั้น `GROUP BY`, `JOIN`, และ `RFM` จะผิดทั้งหมด
 - **When (ใช้เมื่อไร)**: ใช้ทุกครั้งที่ต้องคัดกรองข้อมูลธุรกรรม, ตัดแถวผิดปกติออก, คำนวณยอดต่อรายการ (line-item amount), หรือเตรียมข้อมูลก่อนส่งเข้า Python / PySpark
 - **How (ทำอย่างไร)**: ใช้ SQL query ผ่าน `sqlite3` ในหน่วยความจำ (SQLite bridge สำหรับฝึก Standard SQL logic บนเครื่องทันที — **ไม่ใช่ MySQL จริง**; ดูข้อแตกต่างใน `docs/ENVIRONMENT.md`)
 - **Practical Use Cases**:
@@ -124,7 +124,7 @@ py -3.12 -B check.py L01
 - [ ] `py -3.12 -B check.py L01` ผ่านโดยไม่ได้แก้ `test.py` และไม่ได้ดู `solution.py` ก่อนทำเสร็จ
 - [ ] อธิบายลำดับการทำงาน `FROM → WHERE → SELECT → ORDER BY` และเหตุผลที่ใช้ `?` แทน f-string ได้ด้วยคำพูดตัวเอง
 - [ ] อธิบายความแตกต่างระหว่าง SQLite bridge กับ MySQL จริงได้อย่างน้อย 2 ข้อ
-- [ ] บันทึกสถานะและ error ที่พบลงใน `progress.md`
+- [ ] อธิบาย error ที่พบและแนวทางแก้ด้วยคำของตนเอง
 
 **ตารางทบทวนแบบเว้นระยะ (Spaced Review)**:
 - **Day +1 (พรุ่งนี้)**: ปิดโน้ตแล้วเขียน `query_customer_sales` ใหม่จากความจำภายใน 5 นาที

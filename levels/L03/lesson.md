@@ -6,7 +6,7 @@
 
 ## 1. What, Why, When, How & Practical Use Cases
 - **What**: การประมวลผลข้อมูลแบบ record-by-record (`list[dict]`) ด้วยโครงสร้างข้อมูลพื้นฐานของ Python (`dict` สำหรับ O(1) lookup/aggregation, `set` สำหรับ distinct values) และการออกแบบ Pure Function (input เดิม → output เดิมเสมอ)
-- **Why**: ในงาน Data Engineering และข้อสอบ Gosoft คุณต้องเขียนโค้ด Python ที่อ่านง่าย ทดสอบได้ และไม่พึ่งพา global state เพื่อเตรียมข้อมูลก่อนส่งเข้า Database หรือ ML Model
+- **Why**: ในงาน Data Engineering และการฝึกแบบจับเวลา คุณต้องเขียนโค้ด Python ที่อ่านง่าย ทดสอบได้ และไม่พึ่งพา global state เพื่อเตรียมข้อมูลก่อนส่งเข้า Database หรือ ML Model
 - **When**: ใช้เมื่อต้องสร้าง transformation logic ขนาดเล็ก-กลาง, เขียน custom validator, หรือทดสอบตรรกะทางธุรกิจแบบ deterministic ก่อนพอร์ตไป PySpark
 - **Mapping SQL → Python**:
   - `WHERE` → `if ...:`

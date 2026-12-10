@@ -34,4 +34,4 @@ cluster(df,k) คืน DataFrame ที่มี prediction พร้อม fea
 `py -3.12 -B check.py L09`. หาก FAIL อ่านข้อผิดพลาด ตรวจชนิดข้อมูล, จำนวนแถว, key และ output contract. ห้ามแก้ test.py หรือ hardcode fixture. ต้องตรวจ PySpark/Java ก่อนตาม docs/ENVIRONMENT.md.
 
 ## G · Mastery
-ผ่าน check แล้วเขียนอธิบาย input, processing, output, edge case หนึ่งกรณี และทำโจทย์ C โดยไม่ดูเฉลย. บันทึก progress.md. ทบทวนวันถัดไป.
+ผ่าน check แล้วเขียนอธิบาย input, processing, output และ edge case หนึ่งกรณี จากนั้นลองโจทย์ C อีกครั้งโดยไม่ดูเฉลย.

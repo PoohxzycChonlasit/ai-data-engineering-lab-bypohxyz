@@ -1,6 +1,8 @@
+> **Status:** Supplementary synthetic practice. See `EXAM-START-HERE.md` for the current relative five-day route and 125-minute practice format.
+
 # M02 — Mock Exam Variant B (210 นาที — Store POS & Subscriptions)
 
-> **ข้อจำกัดความรับผิดชอบ**: แบบทดสอบจำลองชุดที่ 2 (ใช้ข้อมูลและโจทย์คนละชุดกับ Variant A เพื่อป้องกันการจำคำตอบ) ไม่ใช่ข้อสอบจริงของ Gosoft/DevSkiller
+> **ข้อจำกัดความรับผิดชอบ**: แบบฝึกนี้ใช้โจทย์และข้อมูลสังเคราะห์ ไม่ใช่ข้อสอบจริงหรือเกณฑ์คะแนนขององค์กร.
 
 ## โครงสร้างข้อสอบและเกณฑ์คะแนน (100 คะแนน)
 1. **Section 1 — SQL Window Running Total (65 นาที, 30 คะแนน)**: `sec1_running_total(db)` — ใช้ `SUM(amount) OVER (PARTITION BY store ORDER BY day, tx_id)` คืน `[(store, tx_id, running_total), ...]` เรียงตาม `store, day, tx_id`
